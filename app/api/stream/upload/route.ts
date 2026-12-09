@@ -9,8 +9,8 @@ export async function POST(request: Request) {
   const auth = await requireAdmin(request);
   if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status });
 
-  const account = process.env.CLOUDFLARE_ACCOUNT_ID;
-  const token = process.env.CLOUDFLARE_STREAM_TOKEN;
+  const account = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
+  const token = process.env.CLOUDFLARE_STREAM_TOKEN?.trim().replace(/^Bearer\s+/i, "");
   if (!account || !token) {
     return Response.json({ error: "Cloudflare Stream isn't set up: add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_STREAM_TOKEN in Vercel." }, { status: 500 });
   }
