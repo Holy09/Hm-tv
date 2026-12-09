@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Film, Pencil, Plus, Search, Star, Trash2, Tv, Upload } from "lucide-react";
 import { useAuth } from "@/lib/auth";
@@ -57,6 +57,11 @@ function MoviesAdmin() {
   const inv = useInvalidate();
   const [form, setForm] = useState<MovieForm | null>(null);
   const [q, setQ] = useState("");
+  const uploading = useRef(false);
+  const close = () => {
+    if (uploading.current && !window.confirm("A video is still uploading. Close and stop the upload?")) return;
+    setForm(null);
+  };
   const list = movies.filter((m) => !q.trim() || m.title.toLowerCase().includes(q.trim().toLowerCase()) || (m.vj_name ?? "").toLowerCase().includes(q.trim().toLowerCase()));
 
   return (
@@ -94,8 +99,8 @@ function MoviesAdmin() {
           ))}
         </ul>
       )}
-      <Modal open={!!form} onClose={() => setForm(null)} label="Movie">
-        {form && <MovieEditor initial={form} onDone={() => { setForm(null); inv.movies(); }} />}
+      <Modal open={!!form} onClose={close} label="Movie">
+        {form && <MovieEditor initial={form} onUploading={(v) => { uploading.current = v; }} onDone={() => { setForm(null); inv.movies(); }} />}
       </Modal>
     </section>
   );
@@ -127,7 +132,7 @@ function ImagePick({ label, hint, value, onChange }: { label: string; hint: stri
   );
 }
 
-function MovieEditor({ initial, onDone }: { initial: MovieForm; onDone: () => void }) {
+function MovieEditor({ initial, onDone, onUploading }: { initial: MovieForm; onDone: () => void; onUploading?: (v: boolean) => void }) {
   const [f, setF] = useState<MovieForm>(initial);
   const set = <K extends keyof MovieForm>(k: K, v: MovieForm[K]) => setF((p) => ({ ...p, [k]: v }));
   const [busy, setBusy] = useState(false);
@@ -136,6 +141,17 @@ function MovieEditor({ initial, onDone }: { initial: MovieForm; onDone: () => vo
   const [confirmDel, setConfirmDel] = useState(false);
   const cancelRef = useRef<(() => void) | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // While a video uploads: warn before leaving the page, and stop the upload if the editor closes.
+  const uploading = progress !== null;
+  useEffect(() => {
+    onUploading?.(uploading);
+    if (!uploading) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [uploading]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { cancelRef.current?.(); onUploading?.(false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pickVideo = async (file: File) => {
     setErr(null);

@@ -36,10 +36,15 @@ export function HeroCarousel({ movies }: { movies: Movie[] }) {
       <div ref={ref} className={styles.track} onScroll={onScroll}>
         {movies.map((m) => {
           const img = m.backdrop_url ?? posterOf(m);
+          // Small images (posters, Internet Archive thumbnails) would look blurry stretched full width:
+          // show them softly in the background and sharp as a poster in front.
+          const small = !!img && (img === posterOf(m) || /archive\.org\/services\/img\//.test(img));
+          const poster = posterOf(m);
           return (
             <article key={m.id} className={styles.slide}>
-              {img && <img src={img} alt="" className={styles.bg} />}
+              {img && <img src={img} alt="" className={`${styles.bg} ${small ? styles.soft : ""}`} />}
               <div className={styles.shade} />
+              {small && poster && <img src={poster} alt="" className={styles.poster} />}
               <div className={styles.text}>
                 <h2>{m.title}</h2>
                 <p className={styles.meta}>

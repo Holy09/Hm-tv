@@ -75,7 +75,10 @@ export function VideoPlayer({ urls, live = true, poster, className }: Props) {
         video.play().catch(() => {});
       });
     };
+    // Movies on slow connections: once the file answers, stop the "give up" timer.
+    const onMeta = () => { if (!live) window.clearTimeout(timer); };
     video.addEventListener("playing", onPlaying);
+    video.addEventListener("loadedmetadata", onMeta);
     video.addEventListener("canplay", start, { once: true });
 
     if (isHls(url) && Hls.isSupported()) {
@@ -92,6 +95,7 @@ export function VideoPlayer({ urls, live = true, poster, className }: Props) {
       done = true;
       window.clearTimeout(timer);
       video.removeEventListener("playing", onPlaying);
+      video.removeEventListener("loadedmetadata", onMeta);
       video.removeEventListener("canplay", start);
       video.removeEventListener("error", next);
       hls?.destroy();
