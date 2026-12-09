@@ -91,9 +91,8 @@ export function TvMode() {
       if (next) {
         e.preventDefault();
         next.focus({ preventScroll: true });
-        next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
-        if (dir === "up" && next.getBoundingClientRect().top < 90) window.scrollBy({ top: -120, behavior: "smooth" });
-        if (dir === "down" && next.getBoundingClientRect().bottom > innerHeight - 110) window.scrollBy({ top: 140, behavior: "smooth" });
+        // Keep the focused item in the middle of the screen when moving up or down.
+        next.scrollIntoView({ block: dir === "up" || dir === "down" ? "center" : "nearest", inline: "nearest", behavior: "smooth" });
       } else if (dir === "up") {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
