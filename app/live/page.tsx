@@ -94,7 +94,13 @@ function LiveInner() {
 
   const watch = (c: CatalogChannel) => {
     setCurrent(c);
-    requestAnimationFrame(() => playerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    requestAnimationFrame(() => {
+      playerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      // On a TV, put the remote's focus on the player so OK goes full screen.
+      if (document.documentElement.classList.contains("keynav")) {
+        setTimeout(() => playerRef.current?.querySelector<HTMLElement>("[tabindex='0']")?.focus({ preventScroll: true }), 300);
+      }
+    });
   };
 
   const tile = (c: CatalogChannel) => {

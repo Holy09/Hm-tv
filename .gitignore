@@ -5,3 +5,6 @@ node_modules
 next-env.d.ts
 *.tsbuildinfo
 .vercel
+android-tv/.gradle
+android-tv/build
+android-tv/app/build

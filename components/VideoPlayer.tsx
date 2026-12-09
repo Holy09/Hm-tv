@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Maximize } from "lucide-react";
 import Hls from "hls.js";
 import styles from "./VideoPlayer.module.css";
 
@@ -20,6 +21,26 @@ export function VideoPlayer({ urls, live = true, poster, className }: Props) {
   const [state, setState] = useState<"loading" | "playing" | "failed">("loading");
   const [mutedHint, setMutedHint] = useState(false);
   const key = urls.join("|");
+  const frameRef = useRef<HTMLDivElement>(null);
+
+  const toggleFull = () => {
+    const el = frameRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else el.requestFullscreen?.().catch(() => videoRef.current?.requestFullscreen?.().catch(() => {}));
+  };
+
+  // Remote control: OK = full screen, Play/Pause keys, arrows seek in full screen (movies only).
+  const onKey = (e: React.KeyboardEvent) => {
+    const v = videoRef.current;
+    if (!v) return;
+    if ((e.key === "Enter" || e.key === " ") && e.target === frameRef.current) { e.preventDefault(); toggleFull(); }
+    else if (e.key === "MediaPlayPause" || e.key === "MediaPlay" || e.key === "MediaPause") { e.preventDefault(); if (v.paused) v.play().catch(() => {}); else v.pause(); }
+    else if (document.fullscreenElement && !live && (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "MediaFastForward" || e.key === "MediaRewind")) {
+      e.preventDefault();
+      v.currentTime = Math.max(0, v.currentTime + (e.key === "ArrowRight" || e.key === "MediaFastForward" ? 10 : -10));
+    }
+  };
 
   useEffect(() => setIndex(0), [key]);
 
@@ -81,8 +102,13 @@ export function VideoPlayer({ urls, live = true, poster, className }: Props) {
   }, [key, index]);
 
   return (
-    <div className={`${styles.frame} ${className ?? ""}`}>
-      <video ref={videoRef} className={styles.video} controls playsInline autoPlay poster={poster ?? undefined} />
+    <div ref={frameRef} className={`${styles.frame} ${className ?? ""}`} tabIndex={0} onKeyDown={onKey} aria-label="Video player. Press OK for full screen.">
+      <video ref={videoRef} className={styles.video} controls playsInline autoPlay poster={poster ?? undefined} tabIndex={-1} onDoubleClick={toggleFull} />
+      {state === "playing" && (
+        <button type="button" className={styles.full} onClick={toggleFull} aria-label="Full screen">
+          <Maximize size={18} /> <span>Full screen</span>
+        </button>
+      )}
       {mutedHint && state === "playing" && (
         <button
           type="button"

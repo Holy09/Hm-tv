@@ -175,3 +175,31 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; }
 .progress i { display: block; height: 100%; background: var(--primary); transition: width .2s; }
 
 @media (prefers-reduced-motion: reduce) { .live b, .skel { animation: none; } }
+
+/* ---------- TV remote / keyboard navigation ---------- */
+html.keynav :focus { outline: none; }
+html.keynav :focus-visible, html.keynav :focus {
+  box-shadow: 0 0 0 4px var(--primary), 0 0 0 8px rgba(252,220,4,.25);
+  border-radius: var(--r-md);
+}
+html.keynav .tile:focus, html.keynav .poster:focus { transform: scale(1.06); transition: transform .12s ease; z-index: 2; position: relative; }
+html.keynav .poster:focus { box-shadow: none; }
+html.keynav .poster:focus .posterImg { box-shadow: 0 0 0 4px var(--primary); }
+html.keynav .chip:focus, html.keynav .btn:focus, html.keynav .navtab:focus { box-shadow: 0 0 0 4px var(--primary); border-radius: 999px; }
+html.keynav .navtab:focus { color: var(--primary); }
+
+/* Big screen: viewed from the sofa, so larger text and tiles, nav on top. */
+html.tv body { font-size: 18px; }
+html.tv .page { max-width: 1600px; }
+html.tv .grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
+html.tv .scroller.posters { grid-auto-columns: 180px; }
+html.tv .scroller.tiles { grid-auto-columns: 200px; }
+html.tv .scroller { overflow-x: auto; scroll-snap-type: none; padding: 10px 8px 14px; margin: -10px -8px 0; }
+html.tv .chips { padding: 8px 6px 10px; }
+html.tv .bottomnav { position: sticky; top: 0; bottom: auto; left: auto; transform: none; width: auto; margin: 0 auto; max-width: 560px; border-radius: 999px; }
+html.tv .shell { padding-bottom: 40px; }
+html.tv .topbar { position: relative; }
+html.tv .shell { display: flex; flex-direction: column; }
+html.tv .topbar { order: 0; }
+html.tv .bottomnav { order: 1; z-index: 40; margin-top: 4px; margin-bottom: 8px; align-self: center; width: 560px; }
+html.tv .shell > main { order: 2; width: 100%; }
