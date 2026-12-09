@@ -71,7 +71,7 @@ export async function GET() {
         .filter((c) => counts.has(c.code))
         .map((c) => ({ ...c, count: counts.get(c.code) ?? 0 }))
         .sort((a, b) => a.name.localeCompare(b.name)),
-      categories: categories.map((c) => ({ id: c.id, name: c.name })).sort((a, b) => a.name.localeCompare(b.name)),
+      categories: categories.filter((c) => c.id !== "xxx").map((c) => ({ id: c.id, name: c.name })).sort((a, b) => a.name.localeCompare(b.name)),
       channels: list,
       ugandaOffline,
       updatedAt: new Date().toISOString(),
