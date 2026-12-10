@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Play } from "lucide-react";
 import type { Movie } from "@/lib/types";
-import { genreName } from "@/lib/genres";
+import { genreName, vjName } from "@/lib/genres";
 import { posterOf } from "./PosterCard";
 import styles from "./HeroCarousel.module.css";
 
@@ -48,7 +48,7 @@ export function HeroCarousel({ movies }: { movies: Movie[] }) {
               <div className={styles.text}>
                 <h2>{m.title}</h2>
                 <p className={styles.meta}>
-                  {[m.is_ugandan ? "Ugandan" : null, m.translated ? `Translated${m.vj_name ? ` by VJ ${m.vj_name}` : ""}` : null, genreName(m.genre), m.year]
+                  {[m.is_ugandan ? "Ugandan" : null, m.translated ? `Translated${vjName(m.vj_name) ? ` by VJ ${vjName(m.vj_name)}` : ""}` : null, genreName(m.genre), m.year]
                     .filter(Boolean)
                     .join(" · ")}
                 </p>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { useMovies } from "@/lib/data";
-import { genreName } from "@/lib/genres";
+import { genreName, vjName } from "@/lib/genres";
 import { streamUrls } from "@/lib/uploads";
 import { VideoPlayer } from "@/components/VideoPlayer";
 import { MovieRow } from "@/components/MovieRow";
@@ -59,7 +59,7 @@ export default function MoviePage() {
         <p style={{ margin: 0, color: "var(--gold)", fontWeight: 600 }}>
           {[
             movie.is_ugandan ? "Ugandan" : null,
-            movie.translated ? `Translated${movie.vj_name ? ` by VJ ${movie.vj_name}` : ""}` : "Not translated",
+            movie.translated ? `Translated${vjName(movie.vj_name) ? ` by VJ ${vjName(movie.vj_name)}` : ""}` : "Not translated",
             genreName(movie.genre),
             movie.language,
             movie.year,

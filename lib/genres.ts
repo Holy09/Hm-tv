@@ -14,3 +14,6 @@ export const MOVIE_GENRES = [
 export const genreName = (id: string) => MOVIE_GENRES.find((g) => g.id === id)?.name ?? id;
 
 export const LOGO_URL = "/logo.png";
+
+/** The VJ's name without a leading "VJ", so labels never read "VJ VJ Junior". */
+export const vjName = (name: string | null | undefined) => (name ?? "").replace(/^\s*vj\.?\s+/i, "").trim();

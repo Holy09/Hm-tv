@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { useCatalog, useInvalidate, useMovies } from "@/lib/data";
 import { supabase } from "@/lib/supabase";
 import { uploadImage, uploadVideo, streamUrls } from "@/lib/uploads";
-import { MOVIE_GENRES, genreName } from "@/lib/genres";
+import { MOVIE_GENRES, genreName, vjName } from "@/lib/genres";
 import type { CatalogChannel, CustomChannel, Movie } from "@/lib/types";
 import { Modal } from "@/components/Modal";
 import { Switch } from "@/components/Switch";
@@ -86,7 +86,7 @@ function MoviesAdmin() {
               <div className={s.itemText}>
                 <strong>{m.title}</strong>
                 <span>
-                  {[m.year, genreName(m.genre), m.translated ? `Translated${m.vj_name ? ` · ${m.vj_name}` : ""}` : m.language, m.is_ugandan ? "Ugandan" : null].filter(Boolean).join(" · ")}
+                  {[m.year, genreName(m.genre), m.translated ? `Translated${m.vj_name ? ` · VJ ${vjName(m.vj_name)}` : ""}` : m.language, m.is_ugandan ? "Ugandan" : null].filter(Boolean).join(" · ")}
                 </span>
                 <span className={s.badges}>
                   {m.featured && <b className={s.badge}>Featured</b>}
@@ -172,13 +172,14 @@ function MovieEditor({ initial, onDone, onUploading }: { initial: MovieForm; onD
   const save = async () => {
     if (!f.title.trim()) return setErr("Give the movie a title.");
     if (progress !== null) return setErr("Wait for the video upload to finish.");
+    if (!f.stream_uid && !f.video_url?.trim() && !window.confirm("This movie has no video yet, so viewers will see \"Coming soon\". Save anyway?")) return;
     setBusy(true); setErr(null);
     const { id, ...rest } = f;
     const row = {
       ...rest,
       title: f.title.trim(),
       description: f.description?.trim() || null,
-      vj_name: f.translated ? f.vj_name?.trim() || null : null,
+      vj_name: f.translated ? vjName(f.vj_name) || null : null,
       poster_url: f.poster_url?.trim() || null,
       backdrop_url: f.backdrop_url?.trim() || null,
       video_url: f.video_url?.trim() || null,
