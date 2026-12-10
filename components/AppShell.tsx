@@ -16,7 +16,7 @@ const tabs = [
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { profile } = useAuth();
-  const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href) || (href === "/movies" && path.startsWith("/classics")));
   return (
     <div className="shell">
       <header className="topbar">

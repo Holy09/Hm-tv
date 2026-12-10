@@ -11,6 +11,7 @@ import { HeroCarousel } from "@/components/HeroCarousel";
 import { PreviewRotator } from "@/components/PreviewRotator";
 import { MovieRow } from "@/components/MovieRow";
 import { ChannelLogo } from "@/components/ChannelLogo";
+import { ClassicsRow } from "@/components/ClassicsRow";
 
 export default function HomePage() {
   const router = useRouter();
@@ -83,6 +84,7 @@ export default function HomePage() {
           ))}
         </>
       )}
+      <ClassicsRow />
     </main>
   );
 }

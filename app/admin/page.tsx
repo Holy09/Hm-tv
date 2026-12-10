@@ -208,6 +208,16 @@ function MovieEditor({ initial, onDone, onUploading }: { initial: MovieForm; onD
       <h2>{f.id ? "Edit movie" : "Add a movie"}</h2>
       <div className="form">
         <label className="field">Title<input className="input" value={f.title} onChange={(e) => set("title", e.target.value)} maxLength={140} /></label>
+        <TmdbFill title={f.title} onPick={(d) => setF((p) => ({
+          ...p,
+          title: p.title.trim() ? p.title : d.title,
+          description: d.description ?? p.description,
+          year: d.year ?? p.year,
+          duration_min: d.duration_min ?? p.duration_min,
+          genre: d.genre ?? p.genre,
+          poster_url: d.poster_url ?? p.poster_url,
+          backdrop_url: d.backdrop_url ?? p.backdrop_url,
+        }))} />
         <label className="field">Description<textarea className="textarea" rows={3} value={f.description ?? ""} onChange={(e) => set("description", e.target.value)} /></label>
         <div className="pair">
           <label className="field">Genre
@@ -447,5 +457,58 @@ function DirectoryAdmin() {
         </ul>
       )}
     </section>
+  );
+}
+
+/* ---------------- TMDB auto-fill ---------------- */
+
+type TmdbMovie = { tmdb_id: number; title: string; year: number | null; description: string | null; poster_url: string | null; backdrop_url: string | null; genre: string; duration_min: number | null };
+
+/** Looks the title up on TMDB and fills poster, banner, description, year, genre and length. */
+function TmdbFill({ title, onPick }: { title: string; onPick: (d: TmdbMovie) => void }) {
+  const [results, setResults] = useState<TmdbMovie[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const call = async (qs: string) => {
+    const { data } = await supabase().auth.getSession();
+    const r = await fetch(`/api/tmdb?${qs}`, { headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}` } });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error ?? "Lookup failed");
+    return j;
+  };
+  const find = async () => {
+    if (!title.trim()) return setErr("Type the movie's original English title first.");
+    setBusy(true); setErr(null); setResults(null);
+    try {
+      const j = await call(`q=${encodeURIComponent(title.trim())}`);
+      setResults(j.results);
+      if (!j.results.length) setErr("No match on TMDB. Try the original English title.");
+    } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
+  };
+  const pick = async (m: TmdbMovie) => {
+    setBusy(true); setErr(null);
+    try { onPick(await call(`id=${m.tmdb_id}`)); } catch { onPick(m); } finally { setBusy(false); setResults(null); }
+  };
+
+  return (
+    <div className="field">
+      <button type="button" className="btn secondary sm" style={{ justifySelf: "start" }} disabled={busy} onClick={find}>
+        <Search size={14} /> {busy ? "Looking up…" : "Find poster and details (TMDB)"}
+      </button>
+      {err && <p className="err">{err}</p>}
+      {results && results.length > 0 && (
+        <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 6, maxHeight: 280, overflowY: "auto" }}>
+          {results.map((m) => (
+            <li key={m.tmdb_id}>
+              <button type="button" onClick={() => pick(m)} className="card" style={{ display: "flex", gap: 10, alignItems: "center", width: "100%", padding: 8, textAlign: "left", cursor: "pointer", color: "inherit" }}>
+                {m.poster_url ? <img src={m.poster_url.replace("/w500/", "/w92/")} alt="" width={40} height={60} style={{ objectFit: "cover", borderRadius: 6 }} /> : <span style={{ width: 40, height: 60 }} />}
+                <span><strong>{m.title}</strong><br /><small className="muted">{m.year ?? "Year unknown"}</small></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

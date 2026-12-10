@@ -2,7 +2,8 @@
 
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Search } from "lucide-react";
+import Link from "next/link";
+import { Film, Search } from "lucide-react";
 import { useMovies } from "@/lib/data";
 import { MOVIE_GENRES } from "@/lib/genres";
 import { PosterCard } from "@/components/PosterCard";
@@ -43,6 +44,11 @@ function MoviesInner() {
   return (
     <main className="page">
       <h1 className="pageTitle">Movies</h1>
+      <Link href="/classics" className="card" style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", marginBottom: 14, textDecoration: "none", color: "inherit" }}>
+        <Film size={22} color="var(--gold)" aria-hidden />
+        <span style={{ flex: 1 }}><strong>Free Classics</strong><br /><small className="muted">Thousands of free old films: westerns, comedies, Chaplin and cartoons</small></span>
+        <span aria-hidden>›</span>
+      </Link>
       <label className="search" style={{ display: "block", marginBottom: 12 }}>
         <Search size={18} aria-hidden />
         <input className="input" type="search" placeholder="Search movies or VJ name" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search movies" />
